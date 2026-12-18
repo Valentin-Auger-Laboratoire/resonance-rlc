@@ -1,43 +1,37 @@
-# Résonance d'un circuit RLC série : du banc de TP à la simulation
+# Resonance of a series RLC circuit: from the lab bench to simulation
 
-🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
+**Try the demo:** https://valentin-auger-laboratoire.github.io/portfolio/demos/rlc/
 
-**Essayer la démo :** https://valentin-auger-laboratoire.github.io/portfolio/demos/rlc/
+## The lab
+Physics lab, **CPGE TSI, March 2024**, built and measured on my own. A signal generator drives a resistor, an inductor and a capacitor in series. The oscilloscope shows the generator voltage (channel 1) and the capacitor voltage u_C (channel 2).
 
----
-
-## Français
-
-### Le TP
-TP de physique, **CPGE TSI, mars 2024**, monté et mesuré seul. Un générateur alimente une résistance, une bobine et un condensateur en série. L'oscilloscope affiche la tension du générateur (voie 1) et celle du condensateur u_C (voie 2).
-
-| Le banc | L'oscilloscope pendant le TP |
+| The bench | The oscilloscope during the lab |
 |---|---|
-| ![Mon montage : boîtes de composants, générateur réglé à 24,88 Hz, calculatrice](images/banc-tp.jpg) | ![Oscilloscope : oscillations amorties de u_C](images/oscilloscope-tp.jpg) |
+| ![My setup: component boxes, generator set to 24.88 Hz, calculator](images/banc-tp.jpg) | ![Oscilloscope: damped oscillations of u_C](images/oscilloscope-tp.jpg) |
 
-Valeurs du montage :
-- inductance L = 0,1 H, capacité C = 100 nF, soit f₀ = 1/(2π√(LC)) ≈ 1 592 Hz ;
-- résistance R = 100 Ω ou 10 kΩ, plus les 50 Ω internes du générateur ;
-- facteur de qualité Q = √(L/C) / R_total ≈ 6,67 avec 100 Ω, ≈ 0,1 avec 10 kΩ.
+Circuit values:
+- inductance L = 0.1 H, capacitance C = 100 nF, so f₀ = 1/(2π√(LC)) ≈ 1,592 Hz;
+- resistance R = 100 Ω or 10 kΩ, plus the generator's internal 50 Ω;
+- quality factor Q = √(L/C) / R_total ≈ 6.67 with 100 Ω, ≈ 0.1 with 10 kΩ.
 
-Ce qu'il fallait montrer :
-- **f ≪ f₀ :** u_C suit le générateur (même amplitude, en phase) ;
-- **f ≫ f₀ :** u_C devient minuscule et passe en opposition de phase ;
-- **résonance en intensité :** elle se produit toujours à f₀ ;
-- **résonance en tension :** elle n'existe que si Q > 1/√2. Elle est donc présente avec R = 100 Ω et disparaît avec R = 10 kΩ.
+What had to be shown:
+- **f ≪ f₀:** u_C follows the generator (same amplitude, in phase);
+- **f ≫ f₀:** u_C becomes tiny and goes into phase opposition;
+- **current resonance:** it always occurs at f₀;
+- **voltage resonance:** it only exists if Q > 1/√2. It is therefore present with R = 100 Ω and disappears with R = 10 kΩ.
 
-Sur la photo, le générateur affiche **24,88** : c'est un signal carré à basse fréquence. À chaque front, le circuit oscille puis s'amortit, et c'est ce que montre l'oscilloscope. La démo reproduit cet écran.
+In the photo, the generator shows **24.88**: a low-frequency square wave. On each edge, the circuit rings and then dies down, which is what the oscilloscope shows. The demo reproduces this screen.
 
-Le sujet et sa correction ne sont **pas** publiés : tout ce dépôt est recalculé à partir des lois du circuit.
+The lab sheet and its answers are **not** published: everything in this repository is recomputed from the circuit laws.
 
-### Le script Python
-En mars 2024, j'avais tracé l'évolution temporelle de u_C pour plusieurs facteurs de qualité (Q = 0,1 ; 0,5 ; 100) :
+## The Python script
+In March 2024, I plotted u_C over time for several quality factors (Q = 0.1; 0.5; 100):
 
-![Mon écran en mars 2024](images/ecran-script-2024.jpg)
+![My screen in March 2024](images/ecran-script-2024.jpg)
 
-**Le script d'origine est perdu.** Il est **recréé en 2026** dans `python/`, avec les valeurs du montage du TP :
-- `regime_libre.py` : décharge du condensateur. L'équation du circuit est résolue par Runge-Kutta d'ordre 4 puis comparée à la solution exacte (écart inférieur à 10⁻⁷ V) → `images/regime-libre-2026.png`.
-- `resonance.py` : courbes de résonance (U_C, intensité, déphasage) et valeurs du TP (f₀, Q, bande passante) → `images/resonance-2026.png`.
+**The original script is lost.** It was **recreated in 2026** in `python/`, with the values of the lab circuit:
+- `regime_libre.py`: capacitor discharge. The circuit equation is solved with 4th-order Runge-Kutta, then compared with the exact solution (gap below 10⁻⁷ V) → `images/regime-libre-2026.png`.
+- `resonance.py`: resonance curves (U_C, current, phase shift) and lab values (f₀, Q, bandwidth) → `images/resonance-2026.png`.
 
 ```bash
 cd python
@@ -45,46 +39,25 @@ python regime_libre.py
 python resonance.py
 ```
 
-### La démo web (`demo/`)
-- **Oscilloscope virtuel :**
-  - voie 1 = sortie du générateur, qui baisse un peu à la résonance à cause de ses 50 Ω ;
-  - voie 2 = u_C ;
-  - calibres choisis automatiquement dans la suite 1-2-5 ;
-  - signal sinusoïdal ou carré.
-- **Cinq expériences :** 10 Hz, 100 kHz, à la résonance, R = 10 kΩ, et le carré à 24,88 Hz de ma photo.
-- **Courbes de résonance :** u_C, intensité avec sa bande passante Δω = ω₀/Q, et déphasage, pour une famille de facteurs de qualité et pour le circuit réglé. Un clic sur une courbe change la fréquence.
-- **Régime libre :** Q = 0,1, 0,5 et 100, plus le circuit réglé.
-- **Tests :** `node demo/tests/test.js`, 266 tests.
-  - Formules complexes = formules réduites.
-  - Résonance en tension en x = √(1 − 1/2Q²), et seulement si Q > 1/√2.
-  - Résonance en intensité en x = 1, bande passante 1/Q.
-  - Runge-Kutta = solutions exactes (régimes pseudo-périodique, critique, apériodique).
-  - Pseudo-période et enveloppe.
-  - Sinus forcé simulé = formule.
-  - Signal carré : régime périodique, dépassement E + 2E·e^(−απ/ω_d).
+## The web demo (`demo/`)
+- **Virtual oscilloscope:**
+  - channel 1 = generator output, which drops slightly at resonance because of its 50 Ω;
+  - channel 2 = u_C;
+  - scales picked automatically in the 1-2-5 sequence;
+  - sine or square wave.
+- **Five experiments:** 10 Hz, 100 kHz, at resonance, R = 10 kΩ, and the 24.88 Hz square wave from my photo.
+- **Resonance curves:** u_C, current with its bandwidth Δω = ω₀/Q, and phase shift, for a family of quality factors and for the tuned circuit. Clicking on a curve changes the frequency.
+- **Free response:** Q = 0.1, 0.5 and 100, plus the tuned circuit.
+- **Tests:** `node demo/tests/test.js`, 266 tests.
+  - Complex formulas = reduced formulas.
+  - Voltage resonance at x = √(1 − 1/2Q²), and only if Q > 1/√2.
+  - Current resonance at x = 1, bandwidth 1/Q.
+  - Runge-Kutta = exact solutions (underdamped, critically damped, overdamped).
+  - Pseudo-period and envelope.
+  - Simulated forced sine = formula.
+  - Square wave: periodic regime, overshoot E + 2E·e^(−απ/ω_d).
 
-Hypothèses : composants idéaux (la résistance de la bobine est réglable, nulle par défaut comme dans le TP) et sonde d'oscilloscope parfaite.
-
----
-
-## English
-
-### The lab
-Physics lab, **CPGE TSI, March 2024**, built and measured on my own: a signal generator drives a resistor, an inductor and a capacitor in series.
-- **Values:** L = 0.1 H, C = 100 nF (f₀ ≈ 1,592 Hz), R = 100 Ω or 10 kΩ, plus the generator's 50 Ω.
-- **Quality factor:** Q ≈ 6.67 or 0.1.
-- **Expected results:** u_C follows the generator well below f₀ and becomes tiny and in phase opposition well above. There is always current resonance at f₀, but voltage resonance only if Q > 1/√2.
-- **The photo:** the generator shows a 24.88 Hz square wave; the circuit rings after each edge, which the demo reproduces.
-- **Not published:** the lab sheet and its answers. Everything here is recomputed from the circuit laws.
-
-### Python
-My original March 2024 script (u_C(t) for Q = 0.1, 0.5, 100) is lost. It is **recreated in 2026** in `python/`, with RK4 checked against the exact solution, plus the resonance curves.
-
-### Web demo (`demo/`)
-- Virtual oscilloscope, sine or square wave.
-- Five experiments: 10 Hz, 100 kHz, resonance, R = 10 kΩ, and the 24.88 Hz square wave from my photo.
-- Resonance curves with bandwidth; free response.
-- 266 tests.
+Assumptions: ideal components (the inductor's resistance is adjustable, zero by default as in the lab) and a perfect oscilloscope probe.
 
 ---
 
